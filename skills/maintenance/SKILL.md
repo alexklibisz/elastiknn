@@ -7,10 +7,26 @@ Run the maintenance procedure below. It is designed to run unattended, so assume
 
 CI takes about 25 minutes, so waiting on CI and releases takes a long time; that is expected.
 
+## Plan mode
+
+If the arguments are `plan` (e.g. `/maintenance plan`), or you are asked for a plan or a dry run, don't change anything. Analyze the current state and report what a real run would do, then stop.
+
+In plan mode, only read: `git fetch`, `git tag`, `git show`, `git log`, reading files, and read-only `gh` commands (`gh pr list`, `gh pr view`, `gh pr diff`, `gh run list`, `gh run view`, `gh release list`, `gh release view`, `gh issue list`, `gh api` GET requests). Don't create branches, commit, push, comment, rerun, merge, close, trigger workflows, or open issues. Don't compile or run tests either; read the CI logs instead.
+
+Go through steps 1 to 4 below, and for each one report what you would do and why:
+
+1. **Dependency PRs:** each open Scala Steward or Dependabot PR and whether you would merge it, close it (superseded), rerun it (looks like a flake, with the failing test), fix it (what broke, from `gh run view <run-id> --log-failed`, and the fix you expect), or leave it (conflicts, or needs more than a small fix).
+2. **Elasticsearch upgrades on main:** the versions you would upgrade to, in order. Note any open upgrade PR you would continue first, and any version that looks risky (a new minor or major version), which may need more than small fixes.
+3. **Backports:** for each of the two minor lines, the plugin's latest release and the versions you would backport, in order. Note lines you would skip (no plugin release yet, or the release workflow lacks the backport option) and open backport PRs you would continue.
+4. **Releases:** every release you would cut, with its version and branch, including a 4th-digit release if step 1 would merge PRs that change the plugin or the Python client.
+
+Also list open `Maintenance:` issues, anything you would stop on and open an issue for, and the leftover local branches and worktrees you would clean up (see "Rules"). End with a short ordered list of the actions a real run would take.
+
 ## Rules
 
 - Never force push, delete branches other than merged PR branches, delete releases, or change workflow files.
 - Merge PRs with `gh pr merge <number> --squash --delete-branch`, and only when every check is green.
+- Clean up local branches you created once you're done with them, so they don't pile up between runs. `--delete-branch` doesn't always remove the local copy (e.g. when the branch is checked out in a worktree). Once a PR is merged, remove its worktree, if you used one, with `git worktree remove <path>`. Then delete its local branch with `git branch -D <branch>`; `-d` refuses because squash merges don't look merged to git. Once its release is verified, delete the local `backport/<es-version>` branch too, but never the remote one: it's the base for that release line. This also covers branches left over from earlier runs. Only delete the procedure's own branches (`upgrade-es-*`, `backport/*`, `release/*`, and local checkouts of merged bot PR branches), and only when their work is merged or released. Leave other local branches alone, and never delete the branch that's currently checked out.
 - A failing CI run gets one rerun (see "Watching CI"). `PanamaFloatVectorOpsSpec` is a known source of flakes. If the rerun also fails, the failure is real.
 - You may make small fixes that a dependency update needs (see "Small fixes"), and merge the PR once CI is green. Leave any PR that needs more than that open for a human to review.
 - If anything goes wrong that this procedure doesn't cover, stop and open an issue (see "Report").
@@ -52,7 +68,7 @@ gh pr list --state open --json number,title,author,mergeable,statusCheckRollup \
 - For a PR with failing checks, read the failure. If it is a flake, rerun it once (see "Watching CI"). If the update broke something and a small fix resolves it, check out the PR branch, push the fix, and wait for CI. Merge the PR if CI passes. Otherwise leave it open and note it in the report.
 - For a PR with merge conflicts, leave it for the next run. Scala Steward rebases its PRs on its next run; for Dependabot, comment `@dependabot rebase`.
 
-Pull main after merging: `git checkout main && git pull`.
+Pull main after merging: `git checkout main && git pull`. Then delete local copies of the merged PR branches (see "Rules").
 
 ## 2. Upgrade Elasticsearch
 
