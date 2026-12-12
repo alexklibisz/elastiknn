@@ -124,12 +124,13 @@ abstract class VectorMapper[V <: Vec: XContentCodec.Decoder] { self =>
 
         override def parsesArrayValue(): Boolean = true
 
-        override def parse(context: DocumentParserContext): Unit = {
+        override def parse(context: DocumentParserContext): FieldMapper.ParseResult = {
           val doc = context.doc()
           val parser = context.parser()
           val vec: V = XContentCodec.decodeUnsafe[V](parser)
           val fields = checkAndCreateFields(mapping, thisMapper.fieldType().name(), vec).get
           fields.foreach(doc.add)
+          FieldMapper.ParseResult.INDEXED
         }
 
         override def parseCreateField(context: DocumentParserContext): Unit =
