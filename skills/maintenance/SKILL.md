@@ -62,14 +62,20 @@ Find the Elasticsearch releases newer than `ElasticsearchVersion` in `build.sbt`
 gh release list --repo elastic/elasticsearch --limit 60 --json tagName,isPrerelease -q '.[] | select(.isPrerelease | not) | .tagName'
 ```
 
-Ignore releases on older minor lines (e.g. 9.4.x when main is on 9.5.x); those are backports. Work through the newer releases one at a time, in ascending order, including new minor and major versions. For each version `V`:
+Ignore releases on older minor lines (e.g. 9.4.x when main is on 9.5.x); those are backports. Sort the newer releases by version number (not by release date, since Elastic releases several lines at once), and work through them one at a time in that order, including new minor and major versions.
+
+Never skip a version. Each upgrade must be merged and released before starting the next one. If a version can't be merged or released, stop the upgrades there; don't try later versions.
+
+Before starting, check for an open upgrade PR from a previous run: `gh pr list --state open --search "Dependencies: upgrade Elasticsearch in:title"`. If there is one, continue with that PR (fix it, or leave it if it needs review) instead of starting a newer version.
+
+For each version `V`:
 
 1. From an up-to-date main, create branch `upgrade-es-V`.
 2. Run the `upgrade-elasticsearch` skill (`skills/upgrade-elasticsearch/SKILL.md`) to upgrade to `V` and open the PR. Its "fix failures" steps are limited by "Small fixes" above. In the PR body, state the Lucene version and whether Elastic4s or the Python client changed.
 3. Wait for CI (see "Watching CI").
 4. If CI passes, merge the PR, then release `V.0` (see "Releasing").
 
-Stop the Elasticsearch upgrades (but continue to step 3) when a version needs more than small fixes, or CI is still failing after three rounds of fixes. Leave its PR open for review and note it in the report.
+Stop the Elasticsearch upgrades (but continue to step 3) when a version needs more than small fixes, CI is still failing after three rounds of fixes, or its release fails. Leave its PR open for review and note it in the report, including which later versions are waiting behind it.
 
 ## 3. Release dependency updates
 
