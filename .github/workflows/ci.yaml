@@ -13,8 +13,6 @@ on:
       - docs/pages/installation.md
       - AGENTS.md
       - README.md
-      - skills/**
-      - .claude/**
 
 concurrency:
   group: ${{ github.ref }}
