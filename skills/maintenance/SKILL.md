@@ -56,13 +56,17 @@ Pull main after merging: `git checkout main && git pull`.
 
 ## 2. Upgrade Elasticsearch
 
-Find the Elasticsearch releases newer than `ElasticsearchVersion` in `build.sbt`:
+Elastic releases several lines at once (e.g. 9.6.0, 9.5.7, 9.4.10, and 8.19.26 in the same week), so the release list is not in version order. This lists the releases newer than `ElasticsearchVersion` in `build.sbt`, sorted by version:
 
 ```bash
-gh release list --repo elastic/elasticsearch --limit 60 --json tagName,isPrerelease -q '.[] | select(.isPrerelease | not) | .tagName'
+cur=$(sed -nE 's/^lazy val ElasticsearchVersion = "([^"]+)"/\1/p' build.sbt)
+{ echo "$cur"; gh release list --repo elastic/elasticsearch --limit 60 --json tagName,isPrerelease \
+    -q '.[] | select(.isPrerelease | not) | .tagName | ltrimstr("v")'; } | sort -Vu | sed "1,/^${cur}\$/d"
 ```
 
-Ignore releases on older minor lines (e.g. 9.4.x when main is on 9.5.x); those are backports. Sort the newer releases by version number (not by release date, since Elastic releases several lines at once), and work through them one at a time in that order, including new minor and major versions.
+For example, with main on 9.5.6 and releases 9.6.0, 9.4.10, 8.19.26, 9.5.7 (newest first), this prints 9.5.7 then 9.6.0.
+
+Releases on older lines (e.g. 9.4.x or 8.19.x when main is on 9.5.x) are not upgrades for main; they are backports. Work through the listed versions one at a time in that order, including new minor and major versions.
 
 Never skip a version. Each upgrade must be merged and released before starting the next one. If a version can't be merged or released, stop the upgrades there; don't try later versions.
 
