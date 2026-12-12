@@ -1,23 +1,41 @@
 ---
 name: maintenance
-description: "Routine maintenance: merge green dependency PRs, upgrade to new Elasticsearch patch releases, and cut releases."
+description: "Routine maintenance: merge dependency PRs, upgrade to new Elasticsearch releases, make small fixes the updates need, and cut releases."
 ---
 
 Run the maintenance procedure below. It is designed to run unattended, so assume nobody is available to answer questions. When this procedure says to stop, open an issue instead of asking.
 
 CI takes about 25 minutes, so waiting on CI and releases takes a long time; that is expected.
 
-## Watching CI
-
-To wait for CI on a branch, find the latest run with `gh run list --branch <branch> --workflow CI --limit 1`, then `gh run watch <run-id> --exit-status`. If it fails, look at `gh run view <run-id> --log-failed`, rerun once with `gh run rerun <run-id> --failed`, and watch it again.
-
 ## Rules
 
 - Never force push, delete branches other than merged PR branches, delete releases, or change workflow files.
 - Merge PRs with `gh pr merge <number> --squash --delete-branch`, and only when every check is green.
 - A failing CI run gets one rerun (see "Watching CI"). `PanamaFloatVectorOpsSpec` is a known source of flakes. If the rerun also fails, the failure is real.
-- Never merge a PR that changes code beyond version numbers. Leave it open for a human to review.
+- You may make small fixes that a dependency update needs (see "Small fixes"), and merge the PR once CI is green. Leave any PR that needs more than that open for a human to review.
 - If anything goes wrong that this procedure doesn't cover, stop and open an issue (see "Report").
+
+## Small fixes
+
+A small fix is a change that is directly caused by the dependency update and needed to make it compile or pass tests. For example:
+
+- Updating calls to an API that was renamed, moved, or changed signature in the new version.
+- Replacing a deprecated API that the new version removed or that now fails the strict compiler.
+- Updating a test expectation that changed because of the new version (e.g. an error message or a serialized format), when the plugin's behavior for users is unchanged.
+
+These are not small fixes, so leave the PR open for review instead:
+
+- Changes to how the plugin behaves for users: query results, scoring, the mapping or query API, settings.
+- Deleting, disabling, or loosening tests to make them pass.
+- Refactors, cleanups, or anything not needed for the update.
+- Changes to workflow files.
+- A fix you can't explain in a couple of sentences in the PR body.
+
+Describe each fix in the PR body: what broke, and why the change is safe. If CI still fails after three rounds of fixes, stop and leave the PR open.
+
+## Watching CI
+
+To wait for CI on a branch, find the latest run with `gh run list --branch <branch> --workflow CI --limit 1`, then `gh run watch <run-id> --exit-status`. If it fails, look at `gh run view <run-id> --log-failed`. If the failure looks unrelated to the change (e.g. a known flake or a network error), rerun once with `gh run rerun <run-id> --failed` and watch it again. After pushing a fix, wait for the new run that the push starts.
 
 ## 1. Merge dependency PRs
 
@@ -31,30 +49,27 @@ gh pr list --state open --json number,title,author,mergeable,statusCheckRollup \
 - Skip PRs that bump Elasticsearch itself; step 2 handles those. Close them with a comment if step 2 supersedes them.
 - If a newer PR supersedes an older one for the same dependency, close the older one with a comment.
 - Merge PRs whose checks are all green.
-- For a PR with failing checks, rerun it once and watch it (see "Watching CI"). Merge it if it passes. If it still fails, leave it open and note it in the report.
+- For a PR with failing checks, read the failure. If it is a flake, rerun it once (see "Watching CI"). If the update broke something and a small fix resolves it, check out the PR branch, push the fix, and wait for CI. Merge the PR if CI passes. Otherwise leave it open and note it in the report.
 - For a PR with merge conflicts, leave it for the next run. Scala Steward rebases its PRs on its next run; for Dependabot, comment `@dependabot rebase`.
 
 Pull main after merging: `git checkout main && git pull`.
 
 ## 2. Upgrade Elasticsearch
 
-Find the Elasticsearch patch releases newer than `ElasticsearchVersion` in `build.sbt` on the same minor line:
+Find the Elasticsearch releases newer than `ElasticsearchVersion` in `build.sbt`:
 
 ```bash
 gh release list --repo elastic/elasticsearch --limit 60 --json tagName,isPrerelease -q '.[] | select(.isPrerelease | not) | .tagName'
 ```
 
-Work through them in ascending order. For each version `V`:
+Ignore releases on older minor lines (e.g. 9.4.x when main is on 9.5.x); those are backports. Work through the newer releases one at a time, in ascending order, including new minor and major versions. For each version `V`:
 
 1. From an up-to-date main, create branch `upgrade-es-V`.
-2. Follow `skills/upgrade-elasticsearch/SKILL.md` to upgrade to `V` and open the PR. In the PR body, state the Lucene version and whether Elastic4s or the Python client changed. That skill says to keep fixing until CI is green; here, the stop conditions below take precedence.
+2. Run the `upgrade-elasticsearch` skill (`skills/upgrade-elasticsearch/SKILL.md`) to upgrade to `V` and open the PR. Its "fix failures" steps are limited by "Small fixes" above. In the PR body, state the Lucene version and whether Elastic4s or the Python client changed.
 3. Wait for CI (see "Watching CI").
-4. If CI passes and the PR only changes version numbers, merge it, then release `V.0` (see "Releasing").
+4. If CI passes, merge the PR, then release `V.0` (see "Releasing").
 
-Stop the Elasticsearch upgrades (but continue to step 3) when:
-
-- The next release is a new minor or major version (e.g. 9.6.0). Do not open a PR for it; note it in the report. Minor upgrades have needed code changes before (e.g. 9.5.0), which need human review.
-- Compile, unit tests, or CI fail. You may push fixes to the PR, but leave it open for review and don't merge it.
+Stop the Elasticsearch upgrades (but continue to step 3) when a version needs more than small fixes, or CI is still failing after three rounds of fixes. Leave its PR open for review and note it in the report.
 
 ## 3. Release dependency updates
 
@@ -63,7 +78,7 @@ If step 1 merged at least one PR that changes the plugin or the Python client, a
 1. From an up-to-date main, create branch `release/<new-version>`.
 2. Update `version` and the release URLs in `docs/pages/installation.md`.
 3. Commit as `Release <new-version>`, push, and open a PR with the same title.
-4. CI doesn't run automatically for version-only changes, so trigger it: `gh workflow run ci.yaml --ref release/<new-version>`, then wait for it (see "Watching CI").
+4. CI doesn't run automatically for version-only changes, so trigger it with `gh workflow run ci.yaml --ref release/<new-version>`, then wait for it (see "Watching CI").
 5. Merge the PR, then release `<new-version>` (see "Releasing").
 
 Merges that only touch `docs/` or `.github/` (e.g. most Dependabot PRs) don't change what users install, so they don't warrant a release on their own.
@@ -85,7 +100,8 @@ To release version `<v>` from main:
 Write a short summary to `$GITHUB_STEP_SUMMARY` (or print it, when running locally) with:
 
 - PRs merged, closed, and left open, with reasons.
-- Elasticsearch upgrades done, and any skipped (e.g. a new minor version available).
+- Fixes made, with the PRs they went into.
+- Elasticsearch upgrades done, and any left open for review.
 - Releases cut, with links.
 
-If anything needs a human (a real CI failure, a new minor version, a PR with code changes, a failed release), open one issue titled `Maintenance: <short description>` that links to the relevant PRs (and the workflow run, `$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID`, when running in GitHub Actions). Before opening it, check `gh issue list --state open --search "Maintenance in:title"` and comment on an existing issue instead of opening a duplicate.
+If anything needs a human (a real CI failure, a PR that needs more than small fixes, a failed release), open one issue titled `Maintenance: <short description>` that links to the relevant PRs (and the workflow run, `$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID`, when running in GitHub Actions). Before opening it, check `gh issue list --state open --search "Maintenance in:title"` and comment on an existing issue instead of opening a duplicate.
