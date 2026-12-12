@@ -8,7 +8,7 @@ Global / scalacOptions += "-explain"
 
 lazy val CirceVersion = "0.14.17"
 lazy val ElasticsearchVersion = "9.5.6"
-lazy val Elastic4sVersion = "9.5.1"
+lazy val Elastic4sVersion = "9.5.2"
 lazy val ElastiknnVersion = IO.read(file("version")).strip()
 lazy val LuceneVersion = "10.5.2"
 
