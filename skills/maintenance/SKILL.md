@@ -1,6 +1,6 @@
 ---
 name: maintenance
-description: "Routine maintenance: merge dependency PRs, upgrade to new Elasticsearch releases, make small fixes the updates need, and cut releases."
+description: "Routine maintenance: merge dependency PRs, upgrade to new Elasticsearch releases, backport new patch releases to the previous two minor lines, make small fixes the updates need, and cut releases."
 ---
 
 Run the maintenance procedure below. It is designed to run unattended, so assume nobody is available to answer questions. When this procedure says to stop, open an issue instead of asking.
@@ -59,18 +59,19 @@ Pull main after merging: `git checkout main && git pull`.
 Elastic releases several lines at once (e.g. 9.6.0, 9.5.7, 9.4.10, and 8.19.26 in the same week), so the release list is not in version order. This lists the releases newer than `ElasticsearchVersion` in `build.sbt`, sorted by version:
 
 ```bash
+rel() { gh release list --repo elastic/elasticsearch --limit 100 --json tagName,isPrerelease \
+    -q '.[] | select(.isPrerelease | not) | .tagName | ltrimstr("v")'; }
 cur=$(sed -nE 's/^lazy val ElasticsearchVersion = "([^"]+)"/\1/p' build.sbt)
-{ echo "$cur"; gh release list --repo elastic/elasticsearch --limit 60 --json tagName,isPrerelease \
-    -q '.[] | select(.isPrerelease | not) | .tagName | ltrimstr("v")'; } | sort -Vu | sed "1,/^${cur}\$/d"
+{ echo "$cur"; rel; } | sort -Vu | sed "1,/^${cur}\$/d"
 ```
 
 For example, with main on 9.5.6 and releases 9.6.0, 9.4.10, 8.19.26, 9.5.7 (newest first), this prints 9.5.7 then 9.6.0.
 
-Releases on older lines (e.g. 9.4.x or 8.19.x when main is on 9.5.x) are not upgrades for main; they are backports. Work through the listed versions one at a time in that order, including new minor and major versions.
+Releases on older lines (e.g. 9.4.x or 8.19.x when main is on 9.5.x) are not upgrades for main; step 3 handles backports. Work through the listed versions one at a time in that order, including new minor and major versions.
 
 Never skip a version. Each upgrade must be merged and released before starting the next one. If a version can't be merged or released, stop the upgrades there; don't try later versions.
 
-Before starting, check for an open upgrade PR from a previous run: `gh pr list --state open --search "Dependencies: upgrade Elasticsearch in:title"`. If there is one, continue with that PR (fix it, or leave it if it needs review) instead of starting a newer version.
+Before starting, check for an open upgrade PR from a previous run: `gh pr list --state open --base main --search "Dependencies: upgrade Elasticsearch in:title"`. If there is one, continue with that PR (fix it, or leave it if it needs review) instead of starting a newer version.
 
 For each version `V`:
 
@@ -81,7 +82,42 @@ For each version `V`:
 
 Stop the Elasticsearch upgrades (but continue to step 3) when a version needs more than small fixes, CI is still failing after three rounds of fixes, or its release fails. Leave its PR open for review and note it in the report, including which later versions are waiting behind it.
 
-## 3. Release dependency updates
+## 3. Backport Elasticsearch
+
+Release the plugin for new Elasticsearch patch versions on the two minor lines below main's (e.g. 9.4.x and 9.3.x when main is on 9.5.x). This follows "Backport Releases" in `AGENTS.md`. Each line is independent of main and of the other line.
+
+List the two lines, and for each one the plugin's latest release on that line and the versions it still needs, in order:
+
+```bash
+rel() { gh release list --repo elastic/elasticsearch --limit 100 --json tagName,isPrerelease \
+    -q '.[] | select(.isPrerelease | not) | .tagName | ltrimstr("v")'; }
+cur=$(sed -nE 's/^lazy val ElasticsearchVersion = "([^"]+)"/\1/p' build.sbt)
+line=$(echo "$cur" | cut -d. -f1,2)
+{ echo "$line"; rel | cut -d. -f1,2; } | sort -Vu | sed "/^${line}\$/,\$d" | tail -2 | while read L; do
+  tag=$(git tag -l "$L.*" | sort -V | tail -1); base=$(echo "$tag" | cut -d. -f1-3)
+  echo "line $L: latest release $tag, needs: $({ echo "$base"; rel; } | sort -Vu | sed "1,/^${base}\$/d" | grep "^$L\." | tr '\n' ' ')"
+done
+```
+
+For example, with main on 9.5.6, the latest 9.4.x release `9.4.8.0`, and Elasticsearch releases up to 9.4.10, it prints `line 9.4: latest release 9.4.8.0, needs: 9.4.9 9.4.10`. If a line has no plugin release yet, skip it and note it in the report; starting a new line needs a human.
+
+The same ordering rules as step 2 apply within each line: never skip a version, and each backport must be merged and released before starting the next one on that line. Before starting a line, check for an open PR into one of its backport branches from a previous run, and continue with it instead of starting a newer version:
+
+```bash
+gh pr list --state open --json number,title,baseRefName -q '.[] | select(.baseRefName | startswith("backport/<L>."))'
+```
+
+For each version `V` on a line, where `<tag>` is the plugin's latest release on that line (e.g. `9.4.8.0` for `V` = 9.4.9, then `9.4.9.0` for `V` = 9.4.10):
+
+1. Check that `git show <tag>:.github/workflows/release.yml` has the `backport` input. If not, stop this line and report it: the workflow needs cherry-picking onto the branch, which needs a human.
+2. Create branch `backport/V` from `<tag>` and push it: `git checkout -b backport/V <tag> && git push origin backport/V`.
+3. From `backport/V`, create branch `upgrade-es-V`, run the `upgrade-elasticsearch` skill to upgrade to `V`, and open the PR into `backport/V` (`gh pr create --base backport/V`), with the same title and body as in step 2. CI runs on PRs into `backport/**`.
+4. Wait for CI (see "Watching CI"). "Small fixes" applies here too.
+5. If CI passes, merge the PR, then release `V.0` from `backport/V` (see "Releasing").
+
+Stop a line when a version needs more than small fixes, CI is still failing after three rounds of fixes, or its release fails. Leave its PR open and note it in the report, including the versions waiting behind it. Continue with the other line.
+
+## 4. Release dependency updates
 
 If step 1 merged at least one PR that changes the plugin or the Python client, and step 2 did not release anything, cut a release that bumps the 4th digit of the version (e.g. `9.5.5.1` to `9.5.5.2`):
 
@@ -95,14 +131,14 @@ Merges that only touch `docs/` or `.github/` (e.g. most Dependabot PRs) don't ch
 
 ## Releasing
 
-To release version `<v>` from main:
+To release version `<v>` from branch `<b>` (`main`, or `backport/<es-version>`):
 
-1. `git fetch origin` and check that `git show origin/main:version` is `<v>`. If not, stop and report it.
-2. `gh workflow run release.yml --ref main -f full-release=true`.
-3. Find the new run with `gh run list --workflow release.yml --limit 1` and `gh run watch <run-id> --exit-status`. Do not rerun a failed release; report it.
+1. `git fetch origin` and check that `git show origin/<b>:version` is `<v>`. If not, stop and report it.
+2. From main: `gh workflow run release.yml --ref main -f full-release=true`. From a backport branch: `gh workflow run release.yml --ref <b> -f full-release=true -f backport=true`.
+3. Find the new run with `gh run list --workflow release.yml --branch <b> --limit 1` and `gh run watch <run-id> --exit-status`. Do not rerun a failed release; report it.
 4. Verify it:
    - `gh release view <v> --json url,isPrerelease,assets` shows the release with the plugin zip attached.
-   - `gh api repos/alexklibisz/elastiknn/releases/latest -q .tag_name` is `<v>`.
+   - `gh api repos/alexklibisz/elastiknn/releases/latest -q .tag_name` is `<v>` for a release from main. For a backport, it must still be main's latest release, not `<v>`.
    - `https://pypi.org/project/elastiknn-client/<v>/` returns 200 (`curl -s -o /dev/null -w '%{http_code}' <url>`). PyPI can take a few minutes to show it.
 
 ## Report
@@ -111,7 +147,7 @@ Write a short summary to `$GITHUB_STEP_SUMMARY` (or print it, when running local
 
 - PRs merged, closed, and left open, with reasons.
 - Fixes made, with the PRs they went into.
-- Elasticsearch upgrades done, and any left open for review.
+- Elasticsearch upgrades and backports done, and any left open for review.
 - Releases cut, with links.
 
 If anything needs a human (a real CI failure, a PR that needs more than small fixes, a failed release), open one issue titled `Maintenance: <short description>` that links to the relevant PRs (and the workflow run, `$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID`, when running in GitHub Actions). Before opening it, check `gh issue list --state open --search "Maintenance in:title"` and comment on an existing issue instead of opening a duplicate.
