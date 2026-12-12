@@ -58,6 +58,8 @@ Use the `upgrade-elasticsearch` skill to perform an Elasticsearch upgrade end-to
 
 Other JVM dependencies are mostly handled by Scala Steward via automated PRs (see git log for the pattern).
 
+Use the `maintenance` skill (`skills/maintenance/SKILL.md`) to merge dependency PRs, upgrade Elasticsearch, backport new patch releases to the previous two minor lines, make small fixes those updates need, and cut releases.
+
 ## Backport Releases
 
 To release a plugin for an older Elasticsearch version (e.g., 9.3.8 while main is on 9.4.x):
