@@ -26,7 +26,7 @@ and Elasticsearch and Lucene.[^elasticsearch-resources]
 Some knowledge of Locality Sensitive Hashing[^lsh-resources] is helpful but not strictly necessary.
 
 We will not directly cover the Elastiknn API. 
-If that's of interest, please see the [API docs](/api) and the tutorial for [Multimodal Search on the Amazon Products Dataset](http://localhost:4000/tutorials/multimodal-search-amazon-products-dataset/).
+If that's of interest, please see the [API docs](/elastiknn/api) and the tutorial for [Multimodal Search on the Amazon Products Dataset](/elastiknn/tutorials/multimodal-search-amazon-products-dataset/).
 
 The tour is structured as follows:
 1. Elastiknn's features at a high level.
@@ -49,11 +49,11 @@ The full list of features (copied from the home page) is as follows:
 - Incremental index updates: start with any number of vectors and incrementally create/update/delete more without ever re-building the entire index.
 - Implementation based on standard Elasticsearch and Lucene primitives, entirely in the JVM. Indexing and querying scale horizontally with Elasticsearch.
 
-The API is embedded into the Elasticsearch JSON-over-HTTP API -- [see the API docs](/api).
+The API is embedded into the Elasticsearch JSON-over-HTTP API -- [see the API docs](/elastiknn/api).
 
 There are language-specific HTTP clients for Python, Java, and Scala.
 There are also Java libraries exposing the LSH models and Lucene abstractions for standalone use.
-The clients and libraries are [documented on the Libraries page](/libraries).
+The clients and libraries are [documented on the Libraries page](/elastiknn/libraries).
 
 ## Software Background
 
@@ -65,11 +65,11 @@ Some open-source plugins also serve as nice examples, e.g., [ingest-langdetect](
 [read-only-rest](https://github.com/sscarduzio/elasticsearch-readonlyrest-plugin).
 
 Elastiknn follows roughly the same structure as any Elasticsearch plugin that provides new datatypes and new queries.
-For example, Elasticsearch's support for [Geo queries](https://www.elastic.co/guide/en/elasticsearch/reference/current/geo-queries.html) is implemented as a [plugin](https://github.com/elastic/elasticsearch/blob/0b032faf71fa8a470a2493e713524fd588b368c2/modules/geo/src/main/java/org/elasticsearch/geo/GeoPlugin.java#L19) with an analagous structure. 
+For example, Elasticsearch's support for [Geo queries](https://www.elastic.co/guide/en/elasticsearch/reference/current/geo-queries.html) is implemented as a [plugin](https://github.com/elastic/elasticsearch/blob/0b032faf71fa8a470a2493e713524fd588b368c2/modules/geo/src/main/java/org/elasticsearch/geo/GeoPlugin.java#L19) with an analogous structure. 
 Instead of datatypes like `geo_point` and `geo_shape`, Elastiknn has `elastiknn_dense_float_vector` and `elastiknn_sparse_bool_vector`.
 Instead of queries like `geo_bounding_box` and `geo_distance`, Elastiknn has `elastiknn_nearest_neighbors`.
 
-The Elasticsearch plugin sources are compiled and packaged as a zip file (pretty much a JAR), to be installed by the `elasticsearch-plugin` CLI -- see the [Installation Docs](/installation).
+The Elasticsearch plugin sources are compiled and packaged as a zip file (pretty much a JAR), to be installed by the `elasticsearch-plugin` CLI -- see the [Installation Docs](/elastiknn/installation).
 
 Finally, Elasticsearch plugins need to be re-built and re-released for every minor release of Elasticsearch.
 This is because Elasticsearch only maintains backwards-compatibility at the HTTP API level.
@@ -96,7 +96,7 @@ which means that higher relevance (i.e., lower distance) yields _lower_ scores.
 Cosine similarity is defined over $$[-1, 1]$$, and we can't have negative scores.
 
 To work around this, Elastiknn applies simple transformations to produce L1, L2, and Cosine _similarity_ in accordance with the Elasticsearch requirements.
-The exact transformations are documented [on the API page](/api/#similarity-scoring).
+The exact transformations are documented [on the API page](/elastiknn/api/#similarity-scoring).
 
 <!-- TODO: Add a section on Testing -->
 
@@ -187,7 +187,7 @@ One clever technique to address this is Multiprobe LSH.[^cite-qin-2007]
 The idea is that we can store fewer hashes in the index and instead compute additional hashes at query time
 to increase the probability of retrieving relevant results.
 
-This is analagous to query-time synonym expansion in standard text retrieval: if our query includes _car_, then we might also consider looking for _auto_ and _vehicle_.
+This is analogous to query-time synonym expansion in standard text retrieval: if our query includes _car_, then we might also consider looking for _auto_ and _vehicle_.
 
 What are the synonyms of a hash? This depends on the similarity function, but, in short, they are the adjacent hash buckets.
 The original paper presenting Multiprobe LSH is specific to L2 distance, but there's no inherent limitation to just this one distance.  
