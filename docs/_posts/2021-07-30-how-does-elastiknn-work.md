@@ -65,7 +65,7 @@ Some open-source plugins also serve as nice examples, e.g., [ingest-langdetect](
 [read-only-rest](https://github.com/sscarduzio/elasticsearch-readonlyrest-plugin).
 
 Elastiknn follows roughly the same structure as any Elasticsearch plugin that provides new datatypes and new queries.
-For example, Elasticsearch's support for [Geo queries](https://www.elastic.co/guide/en/elasticsearch/reference/current/geo-queries.html) is implemented as a [plugin](https://github.com/elastic/elasticsearch/blob/0b032faf71fa8a470a2493e713524fd588b368c2/modules/geo/src/main/java/org/elasticsearch/geo/GeoPlugin.java#L19) with an analagous structure. 
+For example, Elasticsearch's support for [Geo queries](https://www.elastic.co/guide/en/elasticsearch/reference/current/geo-queries.html) is implemented as a [plugin](https://github.com/elastic/elasticsearch/blob/0b032faf71fa8a470a2493e713524fd588b368c2/modules/geo/src/main/java/org/elasticsearch/geo/GeoPlugin.java#L19) with an analogous structure. 
 Instead of datatypes like `geo_point` and `geo_shape`, Elastiknn has `elastiknn_dense_float_vector` and `elastiknn_sparse_bool_vector`.
 Instead of queries like `geo_bounding_box` and `geo_distance`, Elastiknn has `elastiknn_nearest_neighbors`.
 
@@ -187,7 +187,7 @@ One clever technique to address this is Multiprobe LSH.[^cite-qin-2007]
 The idea is that we can store fewer hashes in the index and instead compute additional hashes at query time
 to increase the probability of retrieving relevant results.
 
-This is analagous to query-time synonym expansion in standard text retrieval: if our query includes _car_, then we might also consider looking for _auto_ and _vehicle_.
+This is analogous to query-time synonym expansion in standard text retrieval: if our query includes _car_, then we might also consider looking for _auto_ and _vehicle_.
 
 What are the synonyms of a hash? This depends on the similarity function, but, in short, they are the adjacent hash buckets.
 The original paper presenting Multiprobe LSH is specific to L2 distance, but there's no inherent limitation to just this one distance.  

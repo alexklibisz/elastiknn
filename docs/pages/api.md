@@ -832,7 +832,7 @@ There are notes on each model about how the parameters affect recall and precisi
 #### Using Stored Fields for Faster Queries
 
 This is a fairly well-known Elasticsearch optimization that applies nicely to some elastiknn use cases.
-If you only need to retrieve a small subset of the document source (e.g. only the ID), you can store the relavant fields as `stored` fields to get a meaningful speedup.
+If you only need to retrieve a small subset of the document source (e.g. only the ID), you can store the relevant fields as `stored` fields to get a meaningful speedup.
 The Elastiknn scala client uses this optimization to store and retrieve document IDs, yielding a ~40% speedup for queries.
 The setting [is documented here](https://www.elastic.co/guide/en/elasticsearch/reference/current/mapping-store.html)
 and discussed in detail [in this Github issue.](https://github.com/elastic/elasticsearch/issues/17159)
