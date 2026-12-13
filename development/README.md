@@ -61,7 +61,7 @@ I recommend using IntelliJ Idea to work on the SBT projects and Pycharm to work 
 
 For IntelliJ, install the IntelliJ Scala plugin and open the `elastiknn` directory in IntelliJ.
 IntelliJ should recognize the SBT project.
-You might have to specify the JDK and Scala SDK; as of April 2024, we're using JDK 21 and Scala 3.3.3.
+You might have to specify the JDK and Scala SDK; use JDK 21 (see `.tool-versions`) and the `scalaVersion` from `build.sbt`.
 Since early 2023, we're also using some experimental JDK features which also require some additional settings.
 Go to Settings > Build, Execution, Deployment > Java Compiler, and add `--add-modules jdk.incubator.vector --add-exports java.base/jdk.internal.vm.vector=ALL-UNNAMED --add-exports java.base/jdk.internal.vm.annotation=ALL-UNNAMED` to the "Additional command line parameters".
 Then go to Settings > Build, Execution, Deployment > Scala Compiler, and add the same parameters in the "Additional compiler options".
