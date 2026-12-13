@@ -28,7 +28,7 @@ The project uses Java 21 (see `.tool-versions`). Manage via asdf. Building with 
 
 ## Project Structure
 
-The project has seven SBT subprojects (Scala 3.3.6):
+The project has seven SBT subprojects:
 
 | Module | Role |
 |--------|------|
@@ -48,6 +48,7 @@ Dependency order: `api4s` ← `models` ← `lucene` ← `plugin` ← `integratio
 ElasticsearchVersion  // must match docker/Dockerfile and version file
 LuceneVersion         // must match the Lucene bundled in the ES release
 ElastiknnVersion      // read from the `version` file (e.g. 8.18.4.0)
+scalaVersion          // pinned for the whole build; don't hardcode it in docs
 ```
 
 An Elasticsearch upgrade also changes the image tag in `docker/Dockerfile`, the image tag and release URL in `docs/pages/installation.md`, and `version`, and may change `LuceneVersion` (check with `sbt elastiknn-plugin/dependencyTree | grep lucene`).
