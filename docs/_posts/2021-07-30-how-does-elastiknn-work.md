@@ -26,7 +26,7 @@ and Elasticsearch and Lucene.[^elasticsearch-resources]
 Some knowledge of Locality Sensitive Hashing[^lsh-resources] is helpful but not strictly necessary.
 
 We will not directly cover the Elastiknn API. 
-If that's of interest, please see the [API docs](/api) and the tutorial for [Multimodal Search on the Amazon Products Dataset](http://localhost:4000/tutorials/multimodal-search-amazon-products-dataset/).
+If that's of interest, please see the [API docs](/elastiknn/api) and the tutorial for [Multimodal Search on the Amazon Products Dataset](/elastiknn/tutorials/multimodal-search-amazon-products-dataset/).
 
 The tour is structured as follows:
 1. Elastiknn's features at a high level.
@@ -49,11 +49,11 @@ The full list of features (copied from the home page) is as follows:
 - Incremental index updates: start with any number of vectors and incrementally create/update/delete more without ever re-building the entire index.
 - Implementation based on standard Elasticsearch and Lucene primitives, entirely in the JVM. Indexing and querying scale horizontally with Elasticsearch.
 
-The API is embedded into the Elasticsearch JSON-over-HTTP API -- [see the API docs](/api).
+The API is embedded into the Elasticsearch JSON-over-HTTP API -- [see the API docs](/elastiknn/api).
 
 There are language-specific HTTP clients for Python, Java, and Scala.
 There are also Java libraries exposing the LSH models and Lucene abstractions for standalone use.
-The clients and libraries are [documented on the Libraries page](/libraries).
+The clients and libraries are [documented on the Libraries page](/elastiknn/libraries).
 
 ## Software Background
 
@@ -69,7 +69,7 @@ For example, Elasticsearch's support for [Geo queries](https://www.elastic.co/gu
 Instead of datatypes like `geo_point` and `geo_shape`, Elastiknn has `elastiknn_dense_float_vector` and `elastiknn_sparse_bool_vector`.
 Instead of queries like `geo_bounding_box` and `geo_distance`, Elastiknn has `elastiknn_nearest_neighbors`.
 
-The Elasticsearch plugin sources are compiled and packaged as a zip file (pretty much a JAR), to be installed by the `elasticsearch-plugin` CLI -- see the [Installation Docs](/installation).
+The Elasticsearch plugin sources are compiled and packaged as a zip file (pretty much a JAR), to be installed by the `elasticsearch-plugin` CLI -- see the [Installation Docs](/elastiknn/installation).
 
 Finally, Elasticsearch plugins need to be re-built and re-released for every minor release of Elasticsearch.
 This is because Elasticsearch only maintains backwards-compatibility at the HTTP API level.
@@ -96,7 +96,7 @@ which means that higher relevance (i.e., lower distance) yields _lower_ scores.
 Cosine similarity is defined over $$[-1, 1]$$, and we can't have negative scores.
 
 To work around this, Elastiknn applies simple transformations to produce L1, L2, and Cosine _similarity_ in accordance with the Elasticsearch requirements.
-The exact transformations are documented [on the API page](/api/#similarity-scoring).
+The exact transformations are documented [on the API page](/elastiknn/api/#similarity-scoring).
 
 <!-- TODO: Add a section on Testing -->
 
