@@ -29,7 +29,9 @@ tasks:
   annbInstallRequirements:
     desc: Install dependencies
     preconditions:
-      - python --version | grep "3.15.3"
+      # The harness is pinned to a 2023 snapshot upstream and needs the Python it was
+      # pinned against; test-python and the release workflows run on 3.15.3.
+      - python --version | grep "3.10.8"
     dir: ann-benchmarks/ann-benchmarks
     deps:
       - annbCreateSubmodule
@@ -40,7 +42,7 @@ tasks:
       - python -m pip install --quiet virtualenv
       - python -m virtualenv venv
       - venv/bin/pip install --quiet -r requirements.txt
-      - venv/bin/pip install --quiet -r {{ .PROJECT_ROOT }}/client-python/requirements.txt
+      - venv/bin/pip install --quiet -r {{ .PROJECT_ROOT }}/ann-benchmarks/requirements-client.txt
       - venv/bin/python -c "import importlib; importlib.import_module('ann_benchmarks.algorithms.elastiknn'); print('ok')"
 
   annbRunLocalFashionMnist:

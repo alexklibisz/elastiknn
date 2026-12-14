@@ -137,10 +137,13 @@ jobs:
         timeout-minutes: 1
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
+      # Stays on 3.10.8: the ann-benchmarks harness is pinned to a 2023 snapshot of
+      # upstream (numpy==1.24.2), which has no 3.15 wheels and cannot build from
+      # source there. See ann-benchmarks/requirements-client.txt.
       - uses: actions/setup-python@v7
         timeout-minutes: 1
         with:
-          python-version: '3.15.3'
+          python-version: '3.10.8'
           cache: 'pip'
       - name: Increase MMAP Limits
         timeout-minutes: 1
