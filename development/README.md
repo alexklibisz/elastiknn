@@ -40,7 +40,7 @@ Elastiknn currently consists of several subprojects managed by Task and Gradle:
 - elastiknn-models - SBT project containing custom similarity models implemented in Java.
 - elastiknn-plugin - SBT project containing the actual plugin implementation.
 - elastiknn-testing - SBT project containing Scala tests for all the other Gradle subprojects.
-- ann-benchmarks - Python project for benchmarking based on [erikbern/ann-benchmarks](https://github.com/erikbern/ann-benchmarks).
+- elastiknn-jmh-benchmarks - JMH microbenchmarks.
 
 The `lucene` and `models` sub-projects are implemented in Java for a few reasons:
 
@@ -96,14 +96,9 @@ Use `task dockerRunTestingCluster` to run a local cluster with one master node a
 There are a couple parts of the codebase that deal with serializing queries for use in a distributed environment.
 Running this small local cluster exercises those code paths.
 
-### Benchmarking and Profiling
-
-See ann-benchmarks/README.md
-
 ### Miscellaneous Quirks
 
 - To run Elasticsearch on Linux, you need to increase the `vm.max_map_count` setting. [See the Elasticsearch docs.](https://www.elastic.co/guide/en/elasticsearch/reference/current/vm-max-map-count.html)
-- To run ann-benchmarks on MacOS, you might need to `export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES`. [See this Stackoverflow answer.](https://stackoverflow.com/a/52230415) 
 - If you're running on MacOS 13.x (Ventura), the operating system's privacy settings might block `task jvmRunLocal` from starting. One solution is to go to System Settings > Privacy & Security > Developer Tools, and add and check your terminal (e.g., iTerm) to the list of developer apps. If that doesn't work, see this thread for more ideas: https://github.com/elastic/elasticsearch/issues/91159.
 - When running tests from IntelliJ, you might need to add `--add-modules jdk.incubator.vector` to the VM options.
 
