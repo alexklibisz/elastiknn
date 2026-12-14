@@ -5,8 +5,13 @@ This directory contains an integration with [ann-benchmarks](https://github.com/
 ## Requirements
 
 - Task ([taskfile.dev](https://taskfile.dev/#/installation))
-- Python3.6 (`python3.6` executable on the path)
+- Python 3.10.8 (`python` executable on the path)
 - Docker
+
+The harness stays on Python 3.10.8 even though the client and its CI run on 3.15.3: the
+`ann-benchmarks` submodule is pinned to a 2023 snapshot upstream that pins `numpy==1.24.2`,
+which has no wheels past Python 3.11 and cannot build from source on 3.12+. Client
+dependencies for this venv are therefore pinned separately in `requirements-client.txt`.
 
 ## Tips
 

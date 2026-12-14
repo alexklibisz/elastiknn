@@ -1,0 +1,14 @@
+# Client dependencies for the ann-benchmarks harness venv.
+#
+# ann-benchmarks/ann-benchmarks is a submodule pinned to a 2023 snapshot of
+# github.com/erikbern/ann-benchmarks, whose requirements.txt pins numpy==1.24.2.
+# That numpy has wheels only through Python 3.11 and cannot be built from source on
+# newer Pythons (its setuptools backend needs distutils, removed in 3.12), so this
+# harness stays on Python 3.10.8 and on the client dependency versions it was pinned
+# against rather than tracking client-python/requirements.txt.
+#
+# client-python/requirements.txt remains the source of truth for what the published
+# client ships and is what CI's Python 3.15.3 jobs install.
+elasticsearch==9.6.1
+tqdm==4.66.3
+scipy==1.10.1
