@@ -92,7 +92,7 @@ jobs:
       - uses: actions/setup-python@v7
         timeout-minutes: 1
         with:
-          python-version: '3.10.8'
+          python-version: '3.15.3'
           cache: 'pip'
       - uses: arduino/setup-task@v3
         timeout-minutes: 1
@@ -140,7 +140,7 @@ jobs:
       - uses: actions/setup-python@v7
         timeout-minutes: 1
         with:
-          python-version: '3.10.8'
+          python-version: '3.15.3'
           cache: 'pip'
       - name: Increase MMAP Limits
         timeout-minutes: 1

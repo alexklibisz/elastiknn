@@ -29,7 +29,7 @@ tasks:
   annbInstallRequirements:
     desc: Install dependencies
     preconditions:
-      - python --version | grep "3.10.8"
+      - python --version | grep "3.15.3"
     dir: ann-benchmarks/ann-benchmarks
     deps:
       - annbCreateSubmodule
@@ -239,7 +239,7 @@ tasks:
     desc: Create python virtual environment
     dir: client-python
     preconditions:
-      - python --version | grep 3.10.8
+      - python --version | grep 3.15.3
     cmds:
       - python --version
       - python -m pip install --quiet virtualenv

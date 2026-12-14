@@ -4,7 +4,7 @@ This document includes some notes about development of Elastiknn.
 
 ## Local Development Setup
 
-You need at least the following software installed: git, Java 21, Python 3.10, SBT, docker, docker compose, and [task](https://taskfile.dev).
+You need at least the following software installed: git, Java 21, Python 3.15.3, SBT, docker, docker compose, and [task](https://taskfile.dev).
 We're assuming the operating system is Linux or MacOS.
 There might be other software which is missing. 
 If so, please submit an issue or PR.
