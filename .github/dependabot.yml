@@ -4,3 +4,17 @@ updates:
     directory: /
     schedule:
       interval: weekly
+
+  # Python client dependencies. elasticsearch is ignored because the client version
+  # has to match the Elasticsearch version the plugin targets, which is upgraded
+  # deliberately (build.sbt, docker/Dockerfile, and the docs together).
+  - package-ecosystem: pip
+    directory: /client-python
+    schedule:
+      interval: weekly
+    groups:
+      client-python:
+        patterns:
+          - "*"
+    ignore:
+      - dependency-name: "elasticsearch"
