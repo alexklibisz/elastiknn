@@ -119,56 +119,6 @@ jobs:
         if: always()
         run: task dockerStopTestingCluster
 
-  test-benchmarks:
-    name: Test Benchmarks
-    runs-on:
-      - ubuntu-22.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-        timeout-minutes: 1
-      - uses: actions/setup-java@v6
-        timeout-minutes: 1
-        with:
-          distribution: 'temurin'
-          java-version: 21
-          cache: 'sbt'
-      - uses: arduino/setup-task@v3
-        timeout-minutes: 1
-        with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-      # Stays on 3.10.8: the ann-benchmarks harness is pinned to a 2023 snapshot of
-      # upstream (numpy==1.24.2), which has no 3.15 wheels and cannot build from
-      # source there. See ann-benchmarks/requirements-client.txt.
-      - uses: actions/setup-python@v7
-        timeout-minutes: 1
-        with:
-          python-version: '3.10.8'
-          cache: 'pip'
-      - name: Increase MMAP Limits
-        timeout-minutes: 1
-        run: sudo sysctl -w vm.max_map_count=262144
-      - name: Initialize Submodule
-        timeout-minutes: 1
-        run: task annbCreateSubmodule
-      - name: Install Dependencies
-        timeout-minutes: 1
-        run: task annbInstallRequirements
-      - name: Run Cluster
-        timeout-minutes: 5
-        run: task dockerRunTestingCluster
-      - name: Test
-        timeout-minutes: 5
-        run: task annbTest
-      - name: Cluster Logs
-        timeout-minutes: 1
-        if: always()
-        run: task dockerLogTestingCluster
-      - name: Stop Cluster
-        timeout-minutes: 1
-        if: always()
-        run: task dockerStopTestingCluster
-
   test-jekyll-site:
     name: Test Jekyll Site
     runs-on:

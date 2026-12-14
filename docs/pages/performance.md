@@ -8,10 +8,7 @@ classes: wide
 
 ## Method
 
-The results on this page are produced by running elastiknn on the ann-benchmarks benchmark on an AWS EC2 r6i.4xlarge instance.
-We use `task dockerStartBenchmarkingCluster` to start a single-node benchmarking cluster `task annbRunLocalFashionMnist` to run the benchmark.
-
-See the ann-benchmarks directory in the Elastiknn repository for more details.
+These results were produced by running elastiknn against the [ann-benchmarks](https://github.com/erikbern/ann-benchmarks) fashion-mnist-784-euclidean dataset on an AWS EC2 r6i.4xlarge instance, using the ann-benchmarks harness that used to live in this repository. That harness has since been removed, so the numbers below are a historical snapshot from that run and are not reproduced by CI. Note also that the upstream ann-benchmarks project is no longer maintained.
 
 ## Results
 
