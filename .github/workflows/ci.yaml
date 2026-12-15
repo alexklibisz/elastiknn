@@ -112,6 +112,9 @@ jobs:
       - name: Docs
         timeout-minutes: 1
         run: task pyDocs
+      - name: Build Distributions
+        timeout-minutes: 2
+        run: task pyPublishLocal
       - name: Run Cluster
         timeout-minutes: 5
         run: task dockerRunTestingCluster

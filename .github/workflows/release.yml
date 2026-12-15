@@ -70,8 +70,6 @@ jobs:
           TESTPYPI_TOKEN: ${{ secrets.TESTPYPI_TOKEN }}
           PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
         run: envsubst < .github/workflows/pypirc.template > $HOME/.pypirc
-      - name: Setup Setuptools
-        run: python3 -m pip install setuptools
       - name: Publish Release
         if: ${{ env.FULL_RELEASE == 'true' }}
         run: task pyPublishRelease
