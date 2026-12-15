@@ -2,14 +2,22 @@ name: "CI"
 
 on:
   workflow_dispatch:
+  # Pushes to a release branch also start a run. Its check runs are attached to the
+  # branch head commit, so they satisfy the required checks on the release PR even
+  # if the `pull_request` run is delayed or missing.
+  push:
+    branches:
+      - release/**
   pull_request:
     branches:
       - main
       - backport/**
     # Skip CI when a PR only changes files that don't affect the build or tests,
-    # e.g., a version bump for a release.
+    # e.g., a docs-only change. `version` is deliberately not ignored: a release PR
+    # that only changes `version` and `docs/pages/installation.md` must still
+    # produce a `pull_request` check suite, otherwise main's required status checks
+    # never report and the PR cannot be merged.
     paths-ignore:
-      - version
       - docs/pages/installation.md
       - AGENTS.md
       - README.md
