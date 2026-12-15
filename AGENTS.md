@@ -62,3 +62,5 @@ SIMD `reduceLanes(ADD)` can produce slightly different floating-point results be
 ## CI
 
 `.github/workflows/ci.yaml` runs: lint → compile → assemble → unit tests → start Docker cluster → integration tests. Scala compiler is strict (`CiMode`) when `CI=true`; locally it uses `DevMode` (relaxed).
+
+It runs on pull requests into `main` and `backport/**`, and on pushes to `release/**` branches. Pull requests that only change `docs/pages/installation.md`, `AGENTS.md`, or `README.md` skip it.
