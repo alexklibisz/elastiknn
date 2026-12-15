@@ -1,4 +1,6 @@
 pytest
+setuptools
 twine
 pdoc3==0.11.6
 scikit-learn
+wheel
