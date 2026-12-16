@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: thursday
+      time: "09:00"
+      timezone: America/Los_Angeles
 
   # Python client dependencies. elasticsearch is ignored because the client version
   # has to match the Elasticsearch version the plugin targets, which is upgraded
@@ -12,6 +15,9 @@ updates:
     directory: /client-python
     schedule:
       interval: weekly
+      day: thursday
+      time: "09:00"
+      timezone: America/Los_Angeles
     groups:
       client-python:
         patterns:
