@@ -43,7 +43,7 @@ The image version (`elasticsearch:A.B.C`) must match the plugin's version (e.g. 
 
 ```docker
 FROM docker.elastic.co/elasticsearch/elasticsearch:9.6.0
-RUN elasticsearch-plugin install --batch https://github.com/alexklibisz/elastiknn/releases/download/9.6.0.1/elastiknn-9.6.0.1.zip
+RUN elasticsearch-plugin install --batch https://github.com/alexklibisz/elastiknn/releases/download/9.6.0.2/elastiknn-9.6.0.2.zip
 ```
 
 Build and run the Dockerfile. If you have any issues please refer to the [official docs.](https://www.elastic.co/guide/en/elasticsearch/reference/current/docker.html)
